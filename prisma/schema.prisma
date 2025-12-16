@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum CourtType {
+  INDOOR
+  OUTDOOR
+}
+
+enum BookingStatus {
+  PENDING
+  PAID
+  CANCELLED
+}
+
+model User {
+  id         Int       @id @default(autoincrement())
+  name       String
+  email      String    @unique
+  password   String
+  role       Role      @default(USER)
+  bookings   Booking[]
+  createdAt  DateTime  @default(now())
+}
+
+model Court {
+  id              Int         @id @default(autoincrement())
+  name            String
+  location        String
+  type            CourtType
+  pricePerHour    Int
+  imageUrl        String?
+  availability    CourtAvailability[]
+  bookings        Booking[]
+  createdAt       DateTime    @default(now())
+}
+
+model CourtAvailability {
+  id          Int      @id @default(autoincrement())
+  court       Court    @relation(fields: [courtId], references: [id], onDelete: Cascade)
+  courtId     Int
+  dayOfWeek   Int      // 0 = Sunday, 6 = Saturday
+  startTime   DateTime
+  endTime     DateTime
+}
+
+model Booking {
+  id          Int            @id @default(autoincrement())
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      Int
+  court       Court          @relation(fields: [courtId], references: [id], onDelete: Cascade)
+  courtId     Int
+  bookingDate DateTime
+  startTime   DateTime
+  endTime     DateTime
+  totalPrice  Int
+  status      BookingStatus  @default(PENDING)
+  proofImage  String?
+  createdAt   DateTime       @default(now())
+}
